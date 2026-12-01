@@ -13,6 +13,10 @@ Personal GitHub Pages itinerary: https://jacfger.github.io/tokyo-trips/
 
 Use the Optional trips tab, the Route preview selector, and optional-stop controls. Compare overlays the selected route in green and the revised reference in purple. Matching route blocks are drawn once. Choices persist in browser localStorage; Copy comparison link includes route settings, not shopping notes. No bookings are made.
 
+## December 2 checklist
+
+The Checklist tab includes a dedicated skincare purchase list and the revised packing / travel-prep checklist. Shopping and packing ticks are stored in this browser only via the separate `tokyoPackingChecklistDec2026` key; they never enter copied route links. The Shops tab links directly to the checklist.
+
 ## Files / maintenance
 
 `planner-v8.html` is an immutable copy of the previously published single-file planner (Git blob e6e1318eec848b0495b1c1b67edd53973ceced51). It is both the base engine / data source and a fallback page. Do not delete it.

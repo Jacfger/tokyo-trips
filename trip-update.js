@@ -101,7 +101,7 @@ let prefs={variants:{},extras:{},view:'selected'};
 function accept(raw){if(!raw||typeof raw!=='object')return;for(const id of Object.keys(choices)){const v=raw.variants?.[id];if(choices[id].some(x=>x[0]===v))prefs.variants[id]=v;for(const def of opts[id]||[]){const k=def[0],value=raw.extras?.[id]?.[k];if((def[4]&&def[4].some(x=>x[0]===value))||(!def[4]&&typeof value==='boolean'))(prefs.extras[id]??={})[k]=value;}}if(['selected','compare','reference'].includes(raw.view))prefs.view=raw.view;}
 try{accept(JSON.parse(localStorage.getItem('tokyoTripOptionsV9')||'null'));}catch{}
 const incoming=new URLSearchParams(location.hash.slice(1));try{if(incoming.has('plan'))accept(JSON.parse(incoming.get('plan')));}catch{}
-if(incoming.get('day')==='options'||incoming.get('day')==='overview')state.day=incoming.get('day');
+if(['options','overview','checklist'].includes(incoming.get('day')))state.day=incoming.get('day');
 else if(!incoming.has('day'))state.day='overview';
 function variant(id=state.day){return prefs.variants[id]||'plan';}
 function flags(id=state.day){return {...defaults[id],...prefs.extras[id]};}
@@ -279,6 +279,152 @@ const originalPathStatus=pathStatus;
 pathStatus=function(s){return s.transport==='bus'?'Bus connection diagram — open transit directions for the actual stops and services.':originalPathStatus(s);};
 const baseSegmentHTML=segmentHTML;
 segmentHTML=function(s,i){let h=baseSegmentHTML(s,i);if(s.transport==='bus')h=h.replace('TRAIN 電車','BUS バス').replace('Train connection diagram','Bus connection diagram');return h;};
+const checklistGroups=[
+ {id:'purchases',title:'To buy in Japan',shopping:true,items:[
+ ['sana-refill','SANA (サナ) 薬用 face wash — refill','詰め替え / refill pack; match the current bottle.'],
+ ['mentholatum','Mentholatum acne cream (メンソレータム)'],
+ ['melano-cc','Melano CC Premium (メラノCC プレミアム)'],
+ ['sunscreen-buy','Sunscreen (日焼け止め)']
+ ]},
+ {id:'tonight',title:'Before leaving home',items:[
+ ['passport','Passport — check it is in your day bag'],
+ ['flight','Flight booking / boarding pass saved offline'],
+ ['hotel','Hotel reservation and address saved offline'],
+ ['immigration','Visit Japan Web: immigration and customs QR codes ready'],
+ ['sim','Decide on eSIM / SIM and have installation details handy'],
+ ['payments','Japanese yen, credit cards and Suica / PASMO ready'],
+ ['wheels','Check the wheels and handle of your 24-inch suitcase'],
+ ['charge','Charge phone and power bank'],
+ ['sleep','Set alarm and get some sleep']
+ ]},
+ {id:'clothes',title:'Clothes & layers',items:[
+ ['heattech','3 Heattech tops','These are the base layers; no extra shirts underneath needed.'],
+ ['tshirt','1 ordinary T-shirt'],
+ ['sweaters','2 sweaters'],
+ ['jacket','1 winter coat / jacket'],
+ ['jeans','2 pairs of jeans'],
+ ['underwear','4–5 pairs of underwear'],
+ ['socks','4–5 pairs of socks'],
+ ['sleepwear','1 sleepwear set'],
+ ['shoes','Comfortable trainers / walking shoes'],
+ ['accessories','Scarf and gloves if needed']
+ ]},
+ {id:'tech',title:'Electronics',items:[
+ ['phone','Phone'],
+ ['phonecharger','Charging cables and USB charger'],
+ ['battery','Power bank (check airline carry-on requirements)'],
+ ['adapter','Japan Type A plug adapter, if needed'],
+ ['earbuds','Earbuds / headphones'],
+ ['laptop','Laptop / tablet and charger, only if bringing one']
+ ]},
+ {id:'toiletries',title:'Toiletries & health',items:[
+ ['tooth','Toothbrush, toothpaste and floss'],
+ ['cleanser','Gentle cleanser'],
+ ['moisturizer','Moisturizer'],
+ ['sunscreen','Sunscreen'],
+ ['lipbalm','Lip balm'],
+ ['eyedrops','Eye drops, if needed'],
+ ['medicine','Medication and basic first-aid items, if needed'],
+ ['tissues','Tissues / wet wipes']
+ ]},
+ {id:'daybag',title:'Day bag & laundry',items:[
+ ['bag','Small day backpack or comfortable bag'],
+ ['wallet','Wallet / coin pouch and transit card'],
+ ['umbrella','Compact umbrella'],
+ ['bottle','Water bottle'],
+ ['laundry','Laundry bag for worn clothes'],
+ ['wash','Plan to wash around Dec 5 and Dec 9']
+ ]},
+ {id:'wishlist',title:'Optional things to do / buy',optional:true,items:[
+ ['yokohama','Yokohama waterfront'],
+ ['kamakura','Kamakura'],
+ ['asakusa','Asakusa'],
+ ['kashiwa','柏の葉 Kashiwa-no-ha'],
+ ['utokyo','UTokyo ginkgo avenue'],
+ ['meijicanteen','Meiji University canteen'],
+ ['zuicho','瑞兆 Zuicho'],
+ ['tenka','天下一品 Tenkaippin'],
+ ['hanabi','辛麺華火'],
+ ['komeda','Komeda morning set'],
+ ['pancakes','Soufflé pancakes'],
+ ['akiba','Akihabara electronics / solder and components'],
+ ['trackball','Look for 19 mm trackballs'],
+ ['skincare','Skincare shopping'],
+ ['luggage','Ginza Karen luggage browse, if needed'],
+ ['backpack','Browse small day backpacks, if needed']
+ ]}
+];
+
+const checklistKey='tokyoPackingChecklistDec2026';
+let checklistDone={},checklistPersistent=true;
+try{const saved=JSON.parse(localStorage.getItem(checklistKey)||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))checklistDone=saved;}catch{checklistPersistent=false;}
+const packedItems=checklistGroups.filter(g=>!g.optional&&!g.shopping).flatMap(g=>g.items);
+const purchaseItems=checklistGroups.find(g=>g.shopping).items;
+const checkedCount=items=>items.filter(([id])=>checklistDone[id]===true).length;
+const checklistPanel=document.createElement('section');
+checklistPanel.id='packingChecklist';checklistPanel.className='checklist-panel';checklistPanel.hidden=true;
+checklistPanel.setAttribute('aria-label','Travel checklist');
+$('tabs').after(checklistPanel);
+function checklistTab(){
+ const tabs=$('tabs');
+ let tab=tabs.querySelector('[data-day="checklist"]');
+ if(!tab){tab=document.createElement('button');tab.className='daytab option-tab';tab.dataset.day='checklist';tab.innerHTML='<b>✓ Checklist</b><span id="checkTabCount"></span>';tabs.insertBefore(tab,tabs.children[1]||null);}
+ tab.classList.toggle('active',state.day==='checklist');
+ if(state.day==='checklist')tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current');
+ $('checkTabCount').textContent=checkedCount(purchaseItems)+'/'+purchaseItems.length+' bought · '+checkedCount(packedItems)+'/'+packedItems.length+' ready';
+}
+function updateChecklistProgress(){
+ const done=checkedCount(packedItems),total=packedItems.length;
+ $('packingProgress').value=done;
+ $('packingCount').textContent=done+' of '+total+' ready';
+ $('packingPercent').textContent=Math.round(100*done/total)+'%';
+ $('packingStorage').textContent=checklistPersistent?'Ticks save in this browser; they are not added to shared itinerary links.':'Ticks are kept for this session; browser storage is unavailable.';
+ checklistGroups.forEach(g=>{$('checkGroup_'+g.id).textContent=checkedCount(g.items)+' / '+g.items.length+(g.shopping?' bought':g.optional?' explored':' checked');});
+ checklistTab();
+}
+function renderChecklist(){
+ checklistPanel.innerHTML=`<div class="checklist-head"><div><div class="eyebrow">2–12 December 2026</div><h2>Tokyo travel checklist</h2><p>Shopping, packing and departure essentials in one place.</p></div><span class="badge gold">24-inch suitcase</span></div>
+ <div class="check-grid">${checklistGroups.filter(g=>g.shopping).map(checkGroupHTML).join('')}</div>
+ <div class="callout"><strong>Pack for 4–5 days, not 10.</strong> Use the in-room washer around Dec 5 and 9. Clothing quantities include the departure outfit. Heattech → sweater → coat.</div>
+ <div class="check-progress"><div class="check-progress-line"><span id="packingCount" aria-live="polite"></span><span id="packingPercent"></span></div><progress id="packingProgress" max="${packedItems.length}" value="0" aria-label="Packing progress"></progress><p id="packingStorage" class="check-progress-note"></p></div>
+ <div class="check-grid">${checklistGroups.filter(g=>!g.shopping).map(checkGroupHTML).join('')}</div>
+ <div class="checklist-actions"><button type="button" id="backToTrip">Back to itinerary</button><button type="button" id="resetPacking">Reset checklist</button></div>`;
+ updateChecklistProgress();
+}
+function checkGroupHTML(g){
+ return `<section class="check-group ${g.shopping?'check-shopping':''}"><h3>${esc(g.title)}</h3><p class="check-group-meta" id="checkGroup_${g.id}" aria-live="polite"></p>${g.items.map(([id,label,note])=>`<label class="check-row"><input type="checkbox" data-checklist-id="${esc(id)}" ${checklistDone[id]===true?'checked':''}><span>${esc(label)}${note?`<small>${esc(note)}</small>`:''}</span></label>`).join('')}</section>`;
+}
+function saveChecklist(){try{localStorage.setItem(checklistKey,JSON.stringify(checklistDone));checklistPersistent=true;}catch{checklistPersistent=false;}}
+checklistPanel.addEventListener('change',e=>{
+ const el=e.target.closest('[data-checklist-id]');if(!el)return;
+ checklistDone[el.dataset.checklistId]=el.checked;saveChecklist();updateChecklistProgress();
+});
+checklistPanel.addEventListener('click',e=>{
+ if(e.target.closest('#backToTrip'))selectDay('overview');
+ if(e.target.closest('#resetPacking')&&confirm('Clear all shopping, packing and optional checklist ticks?')){checklistDone={};saveChecklist();renderChecklist();}
+});
+// The existing route render and source remain untouched in all other views.
+const renderTrip=render,drawTripMap=drawMap,updateTripPaths=updatePaths;
+drawMap=function(){if(state.day!=='checklist')drawTripMap();};
+updatePaths=function(){if(state.day!=='checklist')updateTripPaths();};
+render=function(args={}){
+ const show=state.day==='checklist';
+ if(show){
+   // Build the existing navigation on a direct checklist URL (first load).
+   if(!$('tabs').children.length){state.day='overview';renderTrip(args);state.day='checklist';}
+   saveState();
+   document.body.classList.add('checklist-view');checklistPanel.hidden=false;
+   for(const el of $('tabs').querySelectorAll('[data-day]'))el.classList.toggle('active',el.dataset.day==='checklist');
+   for(const el of document.querySelectorAll('[data-base]'))el.classList.toggle('active',el.dataset.base===state.base);
+   $('basequote').textContent=B[state.base].quote+' · your quoted rate, not live pricing';
+   renderChecklist();return;
+ }
+ document.body.classList.remove('checklist-view');checklistPanel.hidden=true;
+ renderTrip(args);checklistTab();
+};
+const beforeChecklistShops=shopsHTML;
+shopsHTML=function(){return `<section class="card shopcard"><span class="shoptag">YOUR BUY LIST</span><h3>Skincare shopping checklist</h3><p>${checkedCount(purchaseItems)} of ${purchaseItems.length} items bought.</p><div class="actions"><button data-go="checklist">Open shopping & packing checklist</button></div></section>`+beforeChecklistShops();};
+
 window.__plannerTest={state,selectDay,directions,world,ll,routeCache,segments,activeDay,reference,choices,prefs,preview,buildSegments,daySpec,get model(){return layerModel;},get zoom(){return z;}};
 render();
 window.__tokyoV9Ready=true;
