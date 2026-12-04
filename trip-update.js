@@ -219,7 +219,7 @@ const catalog=[
  ['10','plan','Akihabara on the Kashiwa-no-ha return','Existing optional Akihabara / shopping controls remain in the day tab.']
 ];
 function catalogHTML(){return `<section class="card option-catalog"><span class="optional-badge">OPTION LIBRARY · NOT MORE OBLIGATIONS</span><h2>Keep the ideas.<br>Choose the day.</h2><p>Preview a route, then use Compare and the optional-stop switches. Different towns are not connected into a pretend walking trail.</p><div class="route-warning">The fixed working plan is Dec 6 Yokohama → Dec 7 eastern Tokyo → Dec 8 Kamakura. These are separate round trips from the same hotel, not a hotel move.</div>${catalog.map(([id,v,title,note,enable])=>`<div class="catalog-row"><span><b>${esc(title)}</b><small>${esc(note)}</small></span><button data-preview="${id}:${v}" ${enable?`data-enable="${enable}"`:''}>Preview · Dec ${+id}</button></div>`).join('')}</section><section class="card"><h3>Small snacks, not another expedition</h3><p>CREMIA, the convenience-store sandwich, extra matcha and other influencer food stops stay opportunistic. They do not each need a timetable slot or another detour.</p><p class="plan-meta">New pins are approximate planning positions. Named directions links help locate the actual branch / entrance.</p></section>`;}
-overviewHTML=()=>`<section class="card"><span class="badge gold">REVISED · 25 OCTOBER 2026</span><h2>Tokyo, with room<br>for the coast.</h2><p>Keep the Nihombashi base. Yokohama moves to Sunday, Kamakura takes Tuesday, and the old western-Tokyo day becomes an alternative.</p><div class="stats"><div><b>Dec 6 · Yokohama</b>Waterfront day</div><div><b>Dec 8 · Kamakura</b>Bamboo + soba + coast</div></div><div class="callout">Dec 7 stays gentler between the out-of-town days. Asakusa is a flexible half-day; Kashiwa-no-ha remains on Dec 10.</div><div class="actions"><button class="linkbtn primary" data-go="08">Open Kamakura route</button><button class="linkbtn" data-go="options">Optional outings & comparisons</button></div></section><section class="card"><h3>Your working itinerary</h3><div class="overview-list">${DAYS.map(d=>`<button class="overview-item" data-go="${d.id}"><span class="number ${['06','08','10'].includes(d.id)?'outer':''}">${d.id}</span><span><b>${esc(d.jp)}</b><small>December ${+d.id} · ${esc(d.dow)} · ${esc(d.type)}</small></span></button>`).join('')}</div></section><section class="card"><h3>How to compare</h3><p>Open a day. Pick a route or switch on an optional stop, then choose <strong>Compare</strong>. Purple is the revised reference plan; green is your selection. Shared legs are shown once. Solid lines are street-routed walks only after routing succeeds; dotted lines are stop order, and dashed lines are transport connections.</p><p class="plan-meta">Choices are saved locally. Copy comparison link includes your route settings, but not private shopping notes.</p></section>`+shoppingOverviewCard()+foodOverviewCard()+`<section class="card"><h3>Breakfasts, cafés and the original details remain.</h3><p>Komeda before Kashiwa-no-ha, the original ramen choices, hotel comparison and shopping notes are still here. Kichijoji pancakes belong to the optional western route.</p><div class="actions"><button class="linkbtn" data-go="cafes">Breakfasts / cafés</button><button class="linkbtn" data-go="meals">Meals</button></div></section>`;
+overviewHTML=()=>`<section class="card"><span class="badge gold">REVISED · 25 OCTOBER 2026</span><h2>Tokyo, with room<br>for the coast.</h2><p>Keep the Nihombashi base. Yokohama moves to Sunday, Kamakura takes Tuesday, and the old western-Tokyo day becomes an alternative.</p><div class="stats"><div><b>Dec 6 · Yokohama</b>Waterfront day</div><div><b>Dec 8 · Kamakura</b>Bamboo + soba + coast</div></div><div class="callout">Dec 7 stays gentler between the out-of-town days. Asakusa is a flexible half-day; Kashiwa-no-ha remains on Dec 10.</div><div class="actions"><button class="linkbtn primary" data-go="08">Open Kamakura route</button><button class="linkbtn" data-go="options">Optional outings & comparisons</button></div></section><section class="card"><h3>Your working itinerary</h3><div class="overview-list">${DAYS.map(d=>`<button class="overview-item" data-go="${d.id}"><span class="number ${['06','08','10'].includes(d.id)?'outer':''}">${d.id}</span><span><b>${esc(d.jp)}</b><small>December ${+d.id} · ${esc(d.dow)} · ${esc(d.type)}</small></span></button>`).join('')}</div></section><section class="card"><h3>How to compare</h3><p>Open a day. Pick a route or switch on an optional stop, then choose <strong>Compare</strong>. Purple is the revised reference plan; green is your selection. Shared legs are shown once. Solid lines are street-routed walks only after routing succeeds; dotted lines are stop order, and dashed lines are transport connections.</p><p class="plan-meta">Choices are saved locally. Copy comparison link includes your route settings, but not private shopping notes.</p></section>`+shoppingOverviewCard()+foodOverviewCard()+`<section class="card"><h3>Breakfasts, cafés and the original details remain.</h3><p>Dec 5: Komeda at Shinjuku Gyoenmae. Dec 10: Chaka in Kita-Senju before Kashiwa-no-ha (reserve Dec 9 at 20:00 JST). The original ramen choices, hotel comparison and shopping notes are still here. Kichijoji pancakes belong to the optional western route.</p><div class="actions"><button class="linkbtn" data-go="cafes">Breakfasts / cafés</button><button class="linkbtn" data-go="meals">Meals</button></div></section>`;
 const originalElectronicsOverview=overviewHTML;
 overviewHTML=()=>{
  const h=originalElectronicsOverview(),end=h.indexOf('</section>')+10;
@@ -345,8 +345,8 @@ const checklistGroups=[
  ['zuicho','瑞兆 Zuicho'],
  ['tenka','天下一品 Tenkaippin'],
  ['hanabi','辛麺華火'],
- ['komeda','Komeda morning set'],
- ['pancakes','Soufflé pancakes'],
+ ['komeda','Komeda morning set · Dec 5'],
+ ['pancakes','Chaka soufflé pancakes · Dec 10 (reserve Dec 9 at 20:00 JST)'],
  ['akiba','Akihabara electronics / solder and components'],
  ['trackball','Look for 19 mm trackballs'],
  ['skincare','Skincare shopping'],
@@ -424,6 +424,61 @@ render=function(args={}){
 };
 const beforeChecklistShops=shopsHTML;
 shopsHTML=function(){return `<section class="card shopcard"><span class="shoptag">YOUR BUY LIST</span><h3>Skincare shopping checklist</h3><p>${checkedCount(purchaseItems)} of ${purchaseItems.length} items bought.</p><div class="actions"><button data-go="checklist">Open shopping & packing checklist</button></div></section>`+beforeChecklistShops();};
+
+
+ // Dec 5 / Dec 10 breakfast update. Preserve the V8 source and existing saved choices.
+ P.komedagyoen={id:'komedagyoen',kind:'cafe',jp:'コメダ珈琲店 新宿御苑前店',en:'Komeda Coffee — Shinjuku Gyoenmae',lat:35.68811327,lon:139.71390961,address:'東京都新宿区新宿1-10-1 文芸社ビル1F',query:'コメダ珈琲店 新宿御苑前店 東京都新宿区新宿1-10-1',note:'Morning service until 11:00. Three minutes from Shinjuku-gyoemmae Exit 2. Suggested 09:00–09:30 on Dec 5.'};
+ P.kitasenju={id:'kitasenju',jp:'北千住駅 西口',en:'Kita-Senju Station — west exit / TX05',lat:35.750116,lon:139.804754,query:'北千住駅 西口 Tokyo',note:'Use the west exit for Chaka; return to the station for Tsukuba Express.'};
+ P.chaka={id:'chaka',kind:'cafe',jp:'茶香（チャカ）',en:'Chaka — soufflé pancakes',lat:35.753388,lon:139.7996707,address:'東京都足立区千住寿町31-7',query:'茶香 パンケーキ 東京都足立区千住寿町31-7',note:'Ten minutes from Kita-Senju west exit. Booking opens Dec 9 at 20:00 JST; aim for Dec 10 at 10:00. Not booked. Closed Monday and Tuesday.'};
+ Object.assign(DATA.sources,{
+  komeda_gyoen:{title:'Komeda — Shinjuku Gyoenmae official branch',url:'https://www.komeda.co.jp/shop/detail.html?id=818'},
+  chaka_official:{title:'Chaka — official access and reservation rules',url:'https://coffee-chaka.jimdofree.com/'},
+  chaka_book:{title:'Chaka — TableCheck reservation (opens previous day at 20:00 JST)',url:'https://www.tablecheck.com/en/shops/chaka/reserve'},
+  chaka_menu:{title:'Chaka — menu and prices',url:'https://www.tablecheck.com/ja/chaka'},
+  chaka_payment:{title:'Chaka — hours, cash / PayPay and access',url:'https://tabelog.com/en/tokyo/A1324/A132402/13255382/'},
+  tx_kitasenju:{title:'Tsukuba Express — Kita-Senju and route map',url:'https://www.mir.co.jp/en/howto/route_map/kita-senju/'}
+ });
+ DATA.cafes.komedagyoen={...DATA.cafes.komedaakiba,day:'05',time:'07:00–23:00; morning service until 11:00.',plan:'Dec 5: aim for 09:00–09:30 before Shinjuku Gyoen. Order an eligible drink (tea is fine) with the morning bread set.',sources:['komeda_morning','komeda_gyoen','komeda_menu']};
+ DATA.cafes.chaka={day:'10',tag:'Dec 10 · reservation required / not booked',category:'Soufflé pancakes',order:'Try 太陽 (Taiyo), the classic with cream, ice cream and maple syrup, or 星 (Akari), with banana, cream and caramel.',time:'From 10:00; closed Mon/Tue. Online bookings open the previous day at 20:00 JST.',plan:'Book on Wed Dec 9 at 20:00 JST for Thu Dec 10 at 10:00. Allow cooking and eating time; return to Kita-Senju for TX toward Kashiwanoha Campus. If no reservation, skip or check the limited same-day slots — do not delay the main outing.',price:'Published menu: ¥1,850 Taiyo / ¥2,090 Akari; bring cash (cards not accepted; PayPay listed).',sources:['chaka_book','chaka_official','chaka_menu','chaka_payment','tx_kitasenju']};
+ DATA.cafeVisits=DATA.cafeVisits.filter(v=>v.key!=='komeda10');
+ DATA.cafeVisits.push({key:'komeda05',day:'05',place:'komedagyoen',label:'Dec 5 · コメダ 新宿御苑前 — 09:00–09:30 morning set',default:true},{key:'chaka10',day:'10',place:'chaka',label:'Dec 10 · 茶香 北千住 — 10:00 soufflé pancake reservation target',default:true});
+ DATA.cafeVisits.sort((a,b)=>a.day.localeCompare(b.day));
+ // Existing saved choices remain; the old Dec 10 Komeda stop is retired.
+ let breakfastSaved={};try{breakfastSaved=JSON.parse(localStorage.getItem('tokyoCafesV5')||'{}')||{};}catch{}
+ state.cafes.komeda05=typeof breakfastSaved.komeda05==='boolean'?breakfastSaved.komeda05:true;
+ state.cafes.chaka10=typeof breakfastSaved.chaka10==='boolean'?breakfastSaved.chaka10:true;
+ state.cafes.komeda10=false;
+ CAFE_ORDER.splice(CAFE_ORDER.indexOf('komedaakiba'),1,'komedagyoen');
+ CAFE_ORDER.push('chaka');
+ cafeIdsForGroup=()=>CAFE_ORDER.filter(id=>state.cafeGroup==='all'||(state.cafeGroup==='near'&&['coffeeen','hoshinokanda','komedagyoen'].includes(id))||(state.cafeGroup==='sweet'&&['happykichi','tamtam','hoshinokanda','chaka'].includes(id)));
+ const beforeBreakfastDaySpec=daySpec;
+ daySpec=function(id=state.day,v=variant(id),f=flags(id)){
+  const d=beforeBreakfastDaySpec(id,v,f);if(!d)return d;
+  if(id==='05'&&state.cafes.komeda05)return {...d,access:Object.fromEntries(Object.entries(d.access).map(([base,a])=>[base,{...a,nodes:a.nodes.filter(x=>x!=='gyoen'),text:base==='nih'?'神田 → 御茶ノ水 → 丸ノ内線 to 新宿御苑前. Use Exit 2 for Komeda, then walk to the garden.':'四ツ谷 → 丸ノ内線 to 新宿御苑前. Use Exit 2 for Komeda, then walk to the garden.'}])),tip:'Komeda morning set around 09:00–09:30 before the garden (ends 11:00). Saturday can be busy; keep the rest of Shinjuku flexible.',sources:[...d.sources,'komeda_gyoen','komeda_morning']};
+  if(id==='10'&&state.cafes.chaka10)return {...d,access:{nih:{time:'About 30–45 min · planning allowance',text:'Leave around 09:00: walk to 小伝馬町 and take the Hibiya Line toward 北千住. Use the west exit for Chaka.',nodes:['nih','koden','kitasenju']},yot:{time:'About 45–60 min · planning allowance',text:'Use live rail directions to 北千住; exit west and walk to Chaka.',nodes:['yot','kitasenju']}},tip:'Book Chaka on Dec 9 at 20:00 JST for a Dec 10 10:00 visit. Continue by TX Semi-Rapid or Local (not ordinary Rapid). Aim for Kashiwa-no-ha around noon; do the public park before dusk or use the shorter loop.',sources:[...d.sources,'chaka_book','chaka_official','tx_kitasenju']};
+  return d;
+ };
+ const beforeBreakfastSegments=buildSegments;
+ buildSegments=function(id=state.day,v=variant(id),f=flags(id)){
+  const s=beforeBreakfastSegments(id,v,f);
+  if(id==='05'&&state.cafes.komeda05)return [walk(['gyoensta','komedagyoen','gyoen'],'09:00–09:30 Komeda morning → Shinjuku Gyoen','Morning set ends at 11:00. Allow a little extra time for a Saturday queue; skip if needed.'),...s];
+  if(id==='10'&&state.cafes.chaka10)return [walk(['kitasenju','chaka','kitasenju'],'10:00 target · Chaka soufflé pancakes','Reserve on Dec 9 at 20:00 JST. West exit; about 10 minutes each way. No reservation made yet.'),train(['kitasenju','kashista'],'TX: Kita-Senju → Kashiwanoha Campus','Take Semi-Rapid or Local, not ordinary Rapid. Semi-Rapid is about 20 min on the train; check the next service.'),...s];
+  return s;
+ };
+ const beforeBreakfastDailyCafe=dailyCafeHTML;
+ dailyCafeHTML=function(d){
+  if(!['05','10'].includes(d.id))return beforeBreakfastDailyCafe(d);
+  const isChaka=d.id==='10',id=isChaka?'chaka':'komedagyoen',checked=state.cafes[isChaka?'chaka10':'komeda05'];
+  return '<section class="card cafecard"><span class="cafetag">'+(isChaka?'BOOK DEC 9 AT 20:00 JST':'DEC 5 · MORNING SET')+'</span><h3>'+esc(P[id].jp)+'</h3><p>'+esc(DATA.cafes[id].plan)+'</p>'+cafeChoices(d.id)+(checked?'<div class="cafecheck">'+esc(DATA.cafes[id].time)+'<div class="actions"><button data-focus="'+id+'">Zoom to café</button>'+link(searchLink(id),'Place details')+(isChaka?link(DATA.sources.chaka_book.url,'Reserve on TableCheck','primary'):'')+'</div></div>':'')+'<div class="actions"><button data-go="cafes">Menus, choices & sources</button></div></section>';
+ };
+ const beforeBreakfastCafeCard=cafeCard;
+ cafeCard=function(id){let h=beforeBreakfastCafeCard(id);if(id==='chaka')h=h.replace('<details>', '<div class="actions">'+link(DATA.sources.chaka_book.url,'Reserve on TableCheck','primary')+'</div><details>');return h;};
+ const beforeBreakfastCafes=cafesHTML;
+ cafesHTML=()=>beforeBreakfastCafes().replace('Five cafés, with six possible visits','Six cafés, with seven possible visits').replace('All five cafés','All cafés').replace('Near 日本橋 / station starts','Morning / station starts').replace('Early breakfast: コメダ, 星乃, 神田珈琲園. Later brunch / sweets: 幸せのパンケーキ, TAM TAM.','Early breakfast: コメダ, 星乃, 神田珈琲園. Soufflé pancakes: 茶香 on Dec 10, with 吉祥寺 / TAM TAM as separate alternatives.');
+ const beforeBreakfastRefit=refit;
+ refit=function(){if(state.day==='10'&&state.cafes.chaka10){fit(layerModel.markers.map(m=>P[m.id]));return;}beforeBreakfastRefit();};
+ const beforeBreakfastStatus=updateStatus;
+ updateStatus=function(){beforeBreakfastStatus();if(state.day==='cafes')$('mapstatus').textContent='Six café choices on different days, not one crawl. Select a day for the café + transit + walk sequence.';if(state.day==='10'&&state.cafes.chaka10)$('mapstatus').textContent=$('mapstatus').textContent.replace('The default zoom focuses on the main outing. Include hotel / trains or use “Zoom to café” to see the breakfast approach.','The route includes Chaka and the onward TX connection.');};
 
 window.__plannerTest={state,selectDay,directions,world,ll,routeCache,segments,activeDay,reference,choices,prefs,preview,buildSegments,daySpec,get model(){return layerModel;},get zoom(){return z;}};
 render();
