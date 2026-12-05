@@ -284,7 +284,8 @@ const checklistGroups=[
  ['sana-refill','SANA (サナ) 薬用 face wash — refill','詰め替え / refill pack; match the current bottle.'],
  ['mentholatum','Mentholatum acne cream (メンソレータム)'],
  ['melano-cc','Melano CC Premium (メラノCC プレミアム)'],
- ['sunscreen-buy','Sunscreen (日焼け止め)']
+ ['sunscreen-buy','Sunscreen (日焼け止め)'],
+ ['kobayashi-glasses-wipes','Kobayashi eyeglass cleaning wipes (小林製薬 メガネクリーナふきふき)','Individually wrapped lens wipes; 20 or 40 sachets.']
  ]},
  {id:'tonight',title:'Before leaving home',items:[
  ['passport','Passport — check it is in your day bag'],
