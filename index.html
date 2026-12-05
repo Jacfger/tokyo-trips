@@ -14,7 +14,7 @@
 (async function boot(){
   try {
     const read=async name=>{const r=await fetch(name);if(!r.ok)throw new Error('Could not load '+name);return r.text();};
-    const [html,update]=await Promise.all([read('planner-v8.html'),read('trip-update.js?v=20261205')]);
+    const [html,update]=await Promise.all([read('planner-v8.html'),read('trip-update.js?v=20261205b')]);
     const doc=new DOMParser().parseFromString(html,'text/html');
     const scripts=[...doc.querySelectorAll('script:not([type="application/json"])')];
     const engine=scripts.map(s=>s.textContent.replace('render();setTimeout(', 'setTimeout('));
